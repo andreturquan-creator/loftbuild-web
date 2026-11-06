@@ -1,0 +1,76 @@
+# ==========================================================================
+# LoftBuild.os — web app (Next.js 15 / React 19)
+# ==========================================================================
+
+# --- Dependencies ---------------------------------------------------------
+node_modules/
+.pnpm-store/
+.pnpm/
+.yarn/
+
+# --- Build output ---------------------------------------------------------
+.next/
+.next-*/
+out/
+build/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+*.js.map
+.d.ts.map
+.turbo/
+.vercel/
+.netlify/
+storybook-static/
+
+# --- Caches ---------------------------------------------------------------
+.cache/
+.vite/
+.vitest/
+.npm/
+.eslintcache
+
+# --- Testing --------------------------------------------------------------
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.lighthouseci/
+
+# --- Browser profiles -----------------------------------------------------
+.chrome-*/
+.chrome-profile/
+.chromium/
+.playwright/
+puppeteer/
+shots/
+
+# --- Environment and secrets ---------------------------------------------
+.env
+.env.local
+.env.*
+!.env.example
+!.env.test.example
+secrets/
+*.pem
+*.key
+.p12
+.pfx
+
+# --- Logs -----------------------------------------------------------------
+*.log
+logs/
+npm-debug.log*
+pnpm-debug.log*
+
+# --- Operating systems ----------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Editors --------------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.iml
+*.swp
