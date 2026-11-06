@@ -11,6 +11,13 @@ import { SESSION_COOKIE, unsealSession } from '@/lib/auth/token';
  */
 export async function middleware(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl;
+
+  // The marketing landing page is public by design: no session gate and no
+  // redirect for signed-in users. Every other path keeps the original rules.
+  if (pathname === '/') {
+    return NextResponse.next();
+  }
+
   const raw = request.cookies.get(SESSION_COOKIE)?.value;
   const session = raw === undefined ? null : await unsealSession(raw);
 
