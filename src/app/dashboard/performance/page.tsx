@@ -77,16 +77,16 @@ export default async function PerformancePage() {
           hint="Won projects"
         />
         <Stat
-          label="Cost per lead"
+          label="Cost per lead · lifetime"
           value={
             data.totals.costPerLeadCents === null
               ? '—'
               : formatCurrencyFromPence(data.totals.costPerLeadCents)
           }
-          hint={`${formatCurrencyFromPence(data.totals.totalSpendCents)} spend`}
+          hint={`${formatCurrencyFromPence(data.totals.totalSpendCents)} lifetime spend`}
         />
         <Stat
-          label="Cost per acquisition"
+          label="Cost per acquisition · lifetime"
           value={
             data.totals.costPerAcquisitionCents === null
               ? '—'
