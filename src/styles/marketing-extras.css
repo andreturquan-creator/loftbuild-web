@@ -1,0 +1,57 @@
+/* ==========================================================================
+ * LoftBuild.os — marketing integration styles
+ *
+ * Only what the integration adds on top of the ported OpenDesign stylesheet:
+ * the LoftBuild.os brand lockup, and small states that did not exist in the
+ * source prototype. Everything here stays inside .site-root.
+ * ========================================================================== */
+
+.site-root .brand-link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--r-sm);
+}
+
+.site-root .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.site-root .brand-mark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+
+.site-root .brand-word {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--paper);
+  white-space: nowrap;
+}
+
+.site-root .brand-dot {
+  color: var(--blue-hi);
+}
+
+.site-root .footer-brand .brand-word {
+  font-size: 21px;
+}
+
+.site-root .form-note strong {
+  color: #f5f5f7;
+  font-weight: 600;
+}
+
+.site-root .demo-success h3 {
+  outline: none;
+}
+
+.site-root .demo-success h3:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
