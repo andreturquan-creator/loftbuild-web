@@ -2,13 +2,13 @@
 # LoftBuild.os — web app (Next.js 15 / React 19)
 # ==========================================================================
 
-# --- Dependencies ---------------------------------------------------------
+# Dependencies
 node_modules/
-.pnpm-store/
 .pnpm/
+.pnpm-store/
 .yarn/
 
-# --- Build output ---------------------------------------------------------
+# Next.js / build output
 .next/
 .next-*/
 out/
@@ -17,58 +17,39 @@ dist/
 next-env.d.ts
 *.tsbuildinfo
 *.js.map
-.d.ts.map
 .turbo/
 .vercel/
 .netlify/
 storybook-static/
 
-# --- Caches ---------------------------------------------------------------
-.cache/
-.vite/
-.vitest/
-.npm/
-.eslintcache
-
-# --- Testing --------------------------------------------------------------
-coverage/
-test-results/
-playwright-report/
-blob-report/
-.lighthouseci/
-
-# --- Browser profiles -----------------------------------------------------
-.chrome-*/
-.chrome-profile/
-.chromium/
-.playwright/
-puppeteer/
-shots/
-
-# --- Environment and secrets ---------------------------------------------
+# Environment and secrets
 .env
 .env.local
 .env.*
 !.env.example
-!.env.test.example
-secrets/
-*.pem
-*.key
-.p12
-.pfx
 
-# --- Logs -----------------------------------------------------------------
+# Tests, coverage and browser automation artifacts
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.chrome-cdp
+.chrome-command
+.chrome-debug
+.chrome-debug2
+.chrome-profile
+.chrome-*
+.chromium/
+shots/
+
+# Logs and OS noise
 *.log
-logs/
-npm-debug.log*
-pnpm-debug.log*
-
-# --- Operating systems ----------------------------------------------------
+.pnpm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# --- Editors --------------------------------------------------------------
+# Editors
 .vscode/*
 !.vscode/extensions.json
 .idea/

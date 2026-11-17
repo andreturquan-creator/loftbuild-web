@@ -36,11 +36,12 @@ export interface ProblemDetailItem {
 /* Identity & access                                                          */
 /* -------------------------------------------------------------------------- */
 
-export const ROLES = ['owner', 'admin', 'operator'] as const;
+export const ROLES = ['platform_admin', 'owner', 'admin', 'operator'] as const;
 export type Role = (typeof ROLES)[number];
 
 export const PERMISSIONS = {
   tenantCreate: 'tenant:create',
+  tenantList: 'tenant:list',
   tenantRead: 'tenant:read',
   tenantManage: 'tenant:manage',
   tenantSuspend: 'tenant:suspend',
@@ -54,6 +55,8 @@ export const PERMISSIONS = {
   outreachRead: 'outreach:read',
   outreachManage: 'outreach:manage',
   outreachDispatch: 'outreach:dispatch',
+  crmRead: 'crm:read',
+  crmManage: 'crm:manage',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -75,6 +78,37 @@ export interface Tenant {
   readonly status: TenantStatus;
   readonly createdAt: string;
   readonly updatedAt: string;
+}
+
+export interface ClientAccount extends Tenant {
+  readonly ownerUserId: string;
+  readonly ownerEmail: string;
+}
+
+export interface TenantListResponse {
+  readonly tenants: readonly Tenant[];
+}
+
+export interface CreateClientAccountInput {
+  readonly name: string;
+  readonly slug: string;
+  readonly ownerEmail: string;
+  readonly ownerName?: string;
+}
+
+export interface AddMemberInput {
+  readonly email: string;
+  readonly displayName?: string;
+  readonly role: 'owner' | 'admin' | 'operator';
+}
+
+export interface TenantMember {
+  readonly tenantId: string;
+  readonly userId: string;
+  readonly email: string;
+  readonly displayName: string | null;
+  readonly role: Role;
+  readonly userStatus: 'active' | 'invited' | 'disabled';
 }
 
 export interface TenantVerification {
@@ -104,6 +138,17 @@ export type LeadStatus = (typeof LEAD_STATUSES)[number];
 export const LEAD_WARMTH_LEVELS = ['hot', 'warm', 'cool', 'cold'] as const;
 export type LeadWarmth = (typeof LEAD_WARMTH_LEVELS)[number];
 
+export const LOFT_TYPES = ['dormer', 'hip_to_gable', 'rooflight', 'mansard', 'unknown'] as const;
+export type LoftType = (typeof LOFT_TYPES)[number];
+
+export const SUITABILITY_STATUSES = [
+  'unassessed',
+  'suitable',
+  'survey_required',
+  'unsuitable',
+] as const;
+export type SuitabilityStatus = (typeof SUITABILITY_STATUSES)[number];
+
 export interface Lead {
   readonly id: string;
   readonly tenantId: string;
@@ -112,18 +157,70 @@ export interface Lead {
   readonly externalLeadId: string;
   readonly formId: string | null;
   readonly campaignId: string | null;
+  readonly campaignKey: string | null;
   readonly adId: string | null;
   readonly fullName: string | null;
   readonly email: string | null;
   readonly phone: string | null;
   readonly postcode: string | null;
   readonly propertyType: string | null;
+  readonly loftType: LoftType | null;
+  readonly timeline: Timeline | null;
+  readonly budgetCents: number | null;
+  readonly bedrooms: number | null;
+  readonly suitability: SuitabilityStatus;
+  readonly consentGiven: boolean;
+  readonly marketingOptIn: boolean;
+  readonly utmSource: string | null;
+  readonly utmCampaign: string | null;
+  readonly landingPage: string | null;
   readonly message: string | null;
   readonly status: LeadStatus;
   readonly warmth: LeadWarmth;
+  readonly retentionExpiresAt: string | null;
+  readonly redactedAt: string | null;
   readonly capturedAt: string;
   readonly createdAt: string;
   readonly updatedAt: string;
+}
+
+export const MARKETING_CHANNELS = [
+  'facebook',
+  'google',
+  'website',
+  'referral',
+  'other',
+] as const;
+export type MarketingChannel = (typeof MARKETING_CHANNELS)[number];
+
+export const MARKETING_CAMPAIGN_STATUSES = ['active', 'paused', 'archived'] as const;
+export type MarketingCampaignStatus = (typeof MARKETING_CAMPAIGN_STATUSES)[number];
+
+export interface MarketingCampaign {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly name: string;
+  readonly channel: MarketingChannel;
+  readonly publicKey: string;
+  readonly externalCampaignId: string | null;
+  readonly utmSource: string | null;
+  readonly utmMedium: string | null;
+  readonly utmCampaign: string | null;
+  readonly landingPage: string | null;
+  readonly status: MarketingCampaignStatus;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface CreateMarketingCampaignInput {
+  readonly name: string;
+  readonly publicKey: string;
+  readonly channel?: MarketingChannel;
+  readonly externalCampaignId?: string;
+  readonly utmSource?: string;
+  readonly utmMedium?: string;
+  readonly utmCampaign?: string;
+  readonly landingPage?: string;
 }
 
 export const AD_ACCOUNT_PROVIDERS = ['facebook'] as const;
@@ -506,4 +603,253 @@ export interface CheckoutSession {
   readonly sessionId: string;
   readonly url: string;
   readonly planCode: BillingPlanCode;
+}
+
+/* -------------------------------------------------------------------------- */
+/* CRM                                                                        */
+/* -------------------------------------------------------------------------- */
+
+export const PIPELINE_STAGES = [
+  'new',
+  'contacted',
+  'qualified',
+  'appointment_booked',
+  'quoted',
+  'won',
+  'lost',
+] as const;
+export type PipelineStage = (typeof PIPELINE_STAGES)[number];
+
+export interface CrmLead {
+  readonly leadId: string;
+  readonly tenantId: string;
+  readonly source: LeadSource;
+  readonly campaignId: string | null;
+  readonly campaignKey: string | null;
+  readonly fullName: string | null;
+  readonly email: string | null;
+  readonly phone: string | null;
+  readonly postcode: string | null;
+  readonly propertyType: string | null;
+  readonly loftType: LoftType | null;
+  readonly timeline: Timeline | null;
+  readonly budgetCents: number | null;
+  readonly bedrooms: number | null;
+  readonly leadStatus: LeadStatus;
+  readonly warmth: LeadWarmth;
+  readonly capturedAt: string;
+  readonly redactedAt: string | null;
+  readonly stage: PipelineStage;
+  readonly stageChangedAt: string;
+}
+
+export interface PipelineStageGroup {
+  readonly stage: PipelineStage;
+  readonly label: string;
+  readonly count: number;
+  readonly leads: readonly CrmLead[];
+}
+
+export interface CrmPipeline {
+  readonly tenantId: string;
+  readonly generatedAt: string;
+  readonly stages: readonly PipelineStageGroup[];
+  readonly totals: {
+    readonly leads: number;
+    readonly open: number;
+    readonly won: number;
+    readonly lost: number;
+  };
+}
+
+export const APPOINTMENT_KINDS = [
+  'site_survey',
+  'design_consultation',
+  'callback',
+  'other',
+] as const;
+export type AppointmentKind = (typeof APPOINTMENT_KINDS)[number];
+
+export const APPOINTMENT_STATUSES = ['scheduled', 'completed', 'cancelled', 'no_show'] as const;
+export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
+
+export interface CrmAppointment {
+  readonly id: string;
+  readonly leadId: string;
+  readonly kind: AppointmentKind;
+  readonly status: AppointmentStatus;
+  readonly scheduledFor: string;
+  readonly durationMinutes: number;
+  readonly location: string | null;
+  readonly notes: string | null;
+  readonly assignedUserId: string | null;
+  readonly completedAt: string | null;
+  readonly cancelledAt: string | null;
+  readonly cancellationReason: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export const QUOTATION_STATUSES = ['draft', 'sent', 'accepted', 'declined', 'expired'] as const;
+export type QuotationStatus = (typeof QUOTATION_STATUSES)[number];
+
+export interface CrmQuotation {
+  readonly id: string;
+  readonly leadId: string;
+  readonly reference: string;
+  readonly amountCents: number;
+  readonly currency: string;
+  readonly status: QuotationStatus;
+  readonly validUntil: string | null;
+  readonly notes: string | null;
+  readonly sentAt: string | null;
+  readonly acceptedAt: string | null;
+  readonly declinedAt: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export const DEAL_STATUSES = ['open', 'won', 'lost'] as const;
+export type DealStatus = (typeof DEAL_STATUSES)[number];
+
+export interface CrmDeal {
+  readonly id: string;
+  readonly leadId: string;
+  readonly quotationId: string | null;
+  readonly valueCents: number;
+  readonly currency: string;
+  readonly status: DealStatus;
+  readonly expectedCloseDate: string | null;
+  readonly lossReason: string | null;
+  readonly wonAt: string | null;
+  readonly lostAt: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface CrmStageEvent {
+  readonly id: string;
+  readonly fromStage: PipelineStage | null;
+  readonly toStage: PipelineStage;
+  readonly actorUserId: string;
+  readonly note: string | null;
+  readonly occurredAt: string;
+}
+
+export interface CrmLeadDetail {
+  readonly lead: CrmLead;
+  readonly stageHistory: readonly CrmStageEvent[];
+  readonly appointments: readonly CrmAppointment[];
+  readonly quotations: readonly CrmQuotation[];
+  readonly deal: CrmDeal | null;
+}
+
+export interface CrmDashboardTotals {
+  readonly leads: number;
+  readonly qualifiedLeads: number;
+  readonly appointments: number;
+  readonly appointmentsCompleted: number;
+  readonly quotations: number;
+  readonly quotationsAccepted: number;
+  readonly openDeals: number;
+  readonly wonDeals: number;
+  readonly lostDeals: number;
+  readonly pipelineValueCents: number;
+  readonly wonValueCents: number;
+  readonly totalSpendCents: number;
+  readonly conversionRate: number;
+  readonly averageDealValueCents: number;
+  readonly costPerLeadCents: number | null;
+  readonly costPerAcquisitionCents: number | null;
+}
+
+export interface CrmDashboardSource {
+  readonly source: LeadSource;
+  readonly leads: number;
+  readonly wonDeals: number;
+  readonly wonValueCents: number;
+  readonly spendCents: number;
+  readonly costPerLeadCents: number | null;
+  readonly costPerAcquisitionCents: number | null;
+}
+
+export interface CrmDashboardCampaign {
+  readonly key: string;
+  readonly name: string;
+  readonly channel: string;
+  readonly leads: number;
+  readonly wonDeals: number;
+  readonly wonValueCents: number;
+  readonly spendCents: number;
+  readonly costPerLeadCents: number | null;
+  readonly costPerAcquisitionCents: number | null;
+}
+
+export interface CrmDashboard {
+  readonly tenantId: string;
+  readonly windowDays: number;
+  readonly generatedAt: string;
+  readonly funnel: readonly {
+    readonly stage: PipelineStage;
+    readonly label: string;
+    readonly count: number;
+  }[];
+  readonly totals: CrmDashboardTotals;
+  readonly sources: readonly CrmDashboardSource[];
+  readonly campaigns: readonly CrmDashboardCampaign[];
+  readonly appointments: {
+    readonly scheduled: number;
+    readonly completed: number;
+    readonly cancelled: number;
+    readonly noShow: number;
+    readonly upcoming: number;
+  };
+  readonly quotations: {
+    readonly draft: number;
+    readonly sent: number;
+    readonly accepted: number;
+    readonly declined: number;
+    readonly expired: number;
+    readonly totalValueCents: number;
+    readonly acceptedValueCents: number;
+  };
+}
+
+export interface CreateAppointmentInput {
+  readonly leadId: string;
+  readonly kind?: AppointmentKind;
+  readonly scheduledFor: string;
+  readonly durationMinutes?: number;
+  readonly location?: string;
+  readonly notes?: string;
+  readonly assignedUserId?: string;
+}
+
+export type AppointmentAction = 'complete' | 'cancel' | 'no_show' | 'reschedule';
+
+export interface UpdateAppointmentInput {
+  readonly action: AppointmentAction;
+  readonly scheduledFor?: string;
+  readonly durationMinutes?: number;
+  readonly cancellationReason?: string;
+}
+
+export interface CreateQuotationInput {
+  readonly leadId: string;
+  readonly reference?: string;
+  readonly amountCents: number;
+  readonly validUntil?: string;
+  readonly notes?: string;
+}
+
+export interface QuotationMutationResult {
+  readonly quotation: CrmQuotation;
+  readonly deal: CrmDeal | null;
+}
+
+export interface CreateDealInput {
+  readonly leadId: string;
+  readonly quotationId?: string;
+  readonly valueCents?: number;
+  readonly expectedCloseDate?: string;
 }

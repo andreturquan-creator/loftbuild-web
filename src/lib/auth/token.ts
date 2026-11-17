@@ -227,7 +227,12 @@ function readString(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
 }
 
-const ROLE_RANK: Readonly<Record<Role, number>> = { owner: 3, admin: 2, operator: 1 };
+const ROLE_RANK: Readonly<Record<Role, number>> = {
+  platform_admin: 4,
+  owner: 3,
+  admin: 2,
+  operator: 1,
+};
 
 function selectRole(claims: Record<string, unknown>): Role | undefined {
   const candidates: string[] = [];

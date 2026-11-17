@@ -1,10 +1,13 @@
 import {
+  Briefcase,
+  Building2,
   CreditCard,
   LayoutDashboard,
   Megaphone,
   Send,
   Settings2,
   SquareKanban,
+  TrendingUp,
   type LucideIcon,
 } from 'lucide-react';
 import { PERMISSIONS, type Permission } from '@/lib/api/types';
@@ -44,6 +47,13 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     label: 'Acquisition',
     items: [
       {
+        href: '/dashboard/crm',
+        label: 'CRM pipeline',
+        description: 'Enquiries, surveys, quotations and won projects',
+        icon: Briefcase,
+        permission: PERMISSIONS.crmRead,
+      },
+      {
         href: '/dashboard/leads',
         label: 'Lead pipeline',
         description: 'Scored enquiries from every ad channel',
@@ -66,6 +76,13 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         icon: Megaphone,
         permission: PERMISSIONS.discoveryRead,
       },
+      {
+        href: '/dashboard/performance',
+        label: 'Acquisition performance',
+        description: 'Funnel, cost per lead and revenue attribution',
+        icon: TrendingUp,
+        permission: PERMISSIONS.crmRead,
+      },
     ],
   },
   {
@@ -84,6 +101,18 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         description: 'Subscription, invoices and seats',
         icon: CreditCard,
         permission: PERMISSIONS.billingRead,
+      },
+    ],
+  },
+  {
+    label: 'Platform',
+    items: [
+      {
+        href: '/dashboard/clients',
+        label: 'Client accounts',
+        description: 'Provision workspaces and their first owner login',
+        icon: Building2,
+        permission: PERMISSIONS.tenantList,
       },
     ],
   },
@@ -113,6 +142,11 @@ export const PAGE_META: Readonly<Record<string, PageMeta>> = Object.freeze({
     description: 'The operating picture: hot leads, first-reply speed and ad spend.',
     permission: PERMISSIONS.discoveryRead,
   },
+  '/dashboard/crm': {
+    title: 'CRM pipeline',
+    description: 'Move enquiries from first contact to survey, quote and won project.',
+    permission: PERMISSIONS.crmRead,
+  },
   '/dashboard/leads': {
     title: 'Lead pipeline',
     description: 'Every scored enquiry, from first touch to booked survey.',
@@ -128,6 +162,11 @@ export const PAGE_META: Readonly<Record<string, PageMeta>> = Object.freeze({
     description: 'Facebook ad accounts, campaign delivery and cost per lead.',
     permission: PERMISSIONS.discoveryRead,
   },
+  '/dashboard/performance': {
+    title: 'Acquisition performance',
+    description: 'Funnel conversion, cost per lead and revenue attribution by source.',
+    permission: PERMISSIONS.crmRead,
+  },
   '/dashboard/settings': {
     title: 'Workspace settings',
     description: 'Organization profile, verification, team access and tenant context.',
@@ -137,5 +176,10 @@ export const PAGE_META: Readonly<Record<string, PageMeta>> = Object.freeze({
     title: 'Billing & plan',
     description: 'Subscription, entitlement, invoices and seat allocation.',
     permission: PERMISSIONS.billingRead,
+  },
+  '/dashboard/clients': {
+    title: 'Client accounts',
+    description: 'Provision a loft-specialist workspace and its first owner login.',
+    permission: PERMISSIONS.tenantList,
   },
 });

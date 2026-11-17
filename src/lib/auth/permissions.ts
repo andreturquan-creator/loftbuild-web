@@ -5,6 +5,11 @@ export type { Permission, Role };
 
 const ALL_PERMISSIONS = Object.values(PERMISSIONS) as readonly Permission[];
 
+const PLATFORM_ONLY_PERMISSIONS: readonly Permission[] = [
+  PERMISSIONS.tenantCreate,
+  PERMISSIONS.tenantList,
+];
+
 /**
  * Least-privilege matrix mirrored verbatim from the backend kernel
  * (`shared/auth/principal.ts`).
@@ -15,10 +20,13 @@ const ALL_PERMISSIONS = Object.values(PERMISSIONS) as readonly Permission[];
  * on the server never leaves a dangling affordance in the client.
  */
 export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = Object.freeze({
-  owner: ALL_PERMISSIONS,
+  platform_admin: ALL_PERMISSIONS,
+  owner: ALL_PERMISSIONS.filter((permission) => !PLATFORM_ONLY_PERMISSIONS.includes(permission)),
   admin: ALL_PERMISSIONS.filter(
     (permission) =>
-      permission !== PERMISSIONS.tenantCreate && permission !== PERMISSIONS.tenantClose,
+      permission !== PERMISSIONS.tenantCreate &&
+      permission !== PERMISSIONS.tenantList &&
+      permission !== PERMISSIONS.tenantClose,
   ),
   operator: Object.freeze([
     PERMISSIONS.tenantRead,
@@ -28,6 +36,8 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = O
     PERMISSIONS.outreachRead,
     PERMISSIONS.outreachManage,
     PERMISSIONS.outreachDispatch,
+    PERMISSIONS.crmRead,
+    PERMISSIONS.crmManage,
   ]),
 });
 
@@ -55,20 +65,24 @@ export function can(
 }
 
 export const ROLE_LABELS: Readonly<Record<Role, string>> = Object.freeze({
+  platform_admin: 'Platform admin',
   owner: 'Owner',
   admin: 'Admin',
   operator: 'Operator',
 });
 
 export const ROLE_DESCRIPTIONS: Readonly<Record<Role, string>> = Object.freeze({
-  owner: 'Full control of the workspace, including creation and closure.',
+  platform_admin: 'Provisions client accounts and can operate any workspace.',
+  owner: 'Full control of the workspace, including suspension and closure.',
   admin: 'Runs billing, integrations, scoring and outreach. Cannot close the workspace.',
-  operator: 'Day-to-day pipeline, ad accounts, cadences and dispatch. No billing or scoring changes.',
+  operator:
+    'Day-to-day pipeline, CRM, ad accounts, cadences and dispatch. No billing or scoring changes.',
 });
 
 /** Human-readable permission labels used by the access matrix UI. */
 export const PERMISSION_LABELS: Readonly<Record<Permission, string>> = Object.freeze({
-  'tenant:create': 'Create workspace',
+  'tenant:create': 'Create client workspace',
+  'tenant:list': 'View the client book',
   'tenant:read': 'View workspace',
   'tenant:manage': 'Manage workspace',
   'tenant:suspend': 'Suspend workspace',
@@ -82,4 +96,6 @@ export const PERMISSION_LABELS: Readonly<Record<Permission, string>> = Object.fr
   'outreach:read': 'View outreach',
   'outreach:manage': 'Edit templates & cadences',
   'outreach:dispatch': 'Dispatch messages',
+  'crm:read': 'View CRM pipeline',
+  'crm:manage': 'Manage appointments, quotes & deals',
 });

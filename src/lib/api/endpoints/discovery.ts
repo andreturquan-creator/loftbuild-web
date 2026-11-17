@@ -4,7 +4,9 @@ import type {
   Campaign,
   CampaignSyncResult,
   ConnectAdAccountInput,
+  CreateMarketingCampaignInput,
   Lead,
+  MarketingCampaign,
 } from '../types';
 
 export interface ListLeadsResponse {
@@ -17,6 +19,10 @@ export interface ListAdAccountsResponse {
 
 export interface ListCampaignsResponse {
   readonly campaigns: readonly Campaign[];
+}
+
+export interface ListMarketingCampaignsResponse {
+  readonly campaigns: readonly MarketingCampaign[];
 }
 
 export function discoveryApi(client: ApiClient) {
@@ -69,6 +75,27 @@ export function discoveryApi(client: ApiClient) {
       return client.patch<Campaign>(
         `/discovery/tenants/${encodeURIComponent(tenantId)}/campaigns/${encodeURIComponent(externalCampaignId)}/budget`,
         { body: { dailyBudgetCents } },
+      );
+    },
+
+    /** First-party attribution campaigns used by the public enquiry form. */
+    listMarketingCampaigns(
+      tenantId: string,
+      limit = 100,
+    ): Promise<ListMarketingCampaignsResponse> {
+      return client.get<ListMarketingCampaignsResponse>(
+        `/discovery/tenants/${encodeURIComponent(tenantId)}/marketing-campaigns`,
+        { query: { limit } },
+      );
+    },
+
+    createMarketingCampaign(
+      tenantId: string,
+      input: CreateMarketingCampaignInput,
+    ): Promise<MarketingCampaign> {
+      return client.post<MarketingCampaign>(
+        `/discovery/tenants/${encodeURIComponent(tenantId)}/marketing-campaigns`,
+        { body: input },
       );
     },
   };

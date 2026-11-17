@@ -45,7 +45,10 @@ export function developmentSession(): Session {
     user: {
       userId: DEV_USER_ID,
       tenantId: DEV_TENANT_ID,
-      role: 'owner',
+      // The development identity is a platform operator so every surface,
+      // including client provisioning, can be exercised locally. The gateway
+      // ignores role checks for `AUTH_MODE=disabled` anyway.
+      role: 'platform_admin',
       name: 'Alex Morgan',
       email: 'alex@loftbuild.os',
     },
